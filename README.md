@@ -22,10 +22,3 @@ Geen installatie nodig. Open simpelweg `index.html` in je browser.
 
 Op basis van al je antwoorden wordt een gedetailleerde, gestructureerde Claude-prompt gegenereerd die je direct kunt kopiëren en in Claude kunt plakken.
 
-## Deploy naar GitHub Pages
-
-1. Maak een nieuwe GitHub repository aan
-2. Push dit project naar de repo
-3. Ga naar **Settings → Pages**
-4. Kies **Branch: main** en **/ (root)**
-5. Klik **Save** — je site is live!
