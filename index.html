@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude AI Prompt Generator</title>
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface2: #16213e;
+      --border: #2a2a4a;
+      --accent: #7c3aed;
+      --accent2: #a855f7;
+      --accent3: #c084fc;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --card-hover: #1e1e3a;
+      --gradient: linear-gradient(135deg, #7c3aed, #a855f7, #c084fc);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(124,58,237,0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(168,85,247,0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(192,132,252,0.05) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 40px 0 30px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--gradient);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 0 30px rgba(124,58,237,0.4);
+    }
+
+    .logo-text {
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    header h1 span {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* Progress bar */
+    .progress-container {
+      padding: 20px 0;
+    }
+
+    .progress-steps {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .step-dot.active {
+      background: var(--accent2);
+      box-shadow: 0 0 10px rgba(168,85,247,0.6);
+      transform: scale(1.3);
+    }
+
+    .step-dot.done {
+      background: var(--success);
+    }
+
+    .progress-bar-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--gradient);
+      border-radius: 2px;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .progress-label {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Steps container */
+    .steps-wrapper {
+      flex: 1;
+      position: relative;
+    }
+
+    .step {
+      display: none;
+      animation: fadeSlideIn 0.4s ease;
+    }
+
+    .step.active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Step header */
+    .step-header {
+      margin-bottom: 28px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124,58,237,0.2);
+      border: 1px solid rgba(124,58,237,0.3);
+      color: var(--accent3);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .step-title {
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .step-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Choice cards */
+    .choices {
+      display: grid;
+      gap: 12px;
+    }
+
+    .choices.grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .choices.grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+    @media (max-width: 500px) {
+      .choices.grid-2,
+      .choices.grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .choice-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      user-select: none;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .choice-card:hover {
+      border-color: var(--accent2);
+      background: var(--card-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(124,58,237,0.2);
+    }
+
+    .choice-card.selected {
+      border-color: var(--accent);
+      background: rgba(124,58,237,0.15);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(124,58,237,0.25);
+    }
+
+    .choice-icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .choice-info { flex: 1; }
+
+    .choice-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+    }
+
+    .choice-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .choice-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    .choice-card.selected .choice-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* Multi-select toggle */
+    .choices.multi-select .choice-card.selected .choice-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Text input */
+    .text-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    textarea, input[type="text"] {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      padding: 14px 16px;
+      width: 100%;
+      resize: vertical;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+    }
+
+    textarea { min-height: 100px; }
+
+    /* Navigation */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: white;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(124,58,237,0.5);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 2px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent2);
+      color: var(--text);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 12px 16px;
+    }
+
+    .btn-ghost:hover { color: var(--text); }
+
+    /* Result page */
+    .result-page {
+      display: none;
+      animation: fadeSlideIn 0.5s ease;
+    }
+
+    .result-page.active { display: block; }
+
+    .result-header {
+      text-align: center;
+      padding: 20px 0 32px;
+    }
+
+    .success-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16,185,129,0.15);
+      border: 1px solid rgba(16,185,129,0.3);
+      color: #34d399;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    .result-header h2 {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .result-header p {
+      color: var(--text-muted);
+    }
+
+    .prompt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .prompt-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .prompt-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .prompt-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-copy, .btn-regenerate {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .btn-copy {
+      background: rgba(124,58,237,0.2);
+      color: var(--accent3);
+      border: 1px solid rgba(124,58,237,0.3);
+    }
+
+    .btn-copy:hover {
+      background: rgba(124,58,237,0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-copy.copied {
+      background: rgba(16,185,129,0.2);
+      color: #34d399;
+      border-color: rgba(16,185,129,0.3);
+    }
+
+    .btn-regenerate {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-regenerate:hover {
+      border-color: var(--accent2);
+      color: var(--text);
+    }
+
+    .prompt-output {
+      padding: 20px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .prompt-output::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .prompt-output::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .prompt-output::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    /* Summary chips */
+    .summary-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124,58,237,0.1);
+      border: 1px solid rgba(124,58,237,0.2);
+      color: var(--accent3);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+
+    /* Restart button */
+    .restart-area {
+      text-align: center;
+      padding: 20px 0 40px;
+    }
+
+    .btn-restart {
+      background: transparent;
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-restart:hover {
+      border-color: var(--accent2);
+      color: var(--text);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 20px 0;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+
+    footer a {
+      color: var(--accent3);
+      text-decoration: none;
+    }
+
+    /* Tip tooltip */
+    .tip {
+      background: rgba(124,58,237,0.1);
+      border: 1px solid rgba(124,58,237,0.2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .tip-icon { flex-shrink: 0; }
+
+    /* Loader shimmer for "generating" */
+    .generating {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 40px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent2);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Optional / required badge */
+    .optional-tag {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+      font-weight: 400;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">✦</div>
+      <span class="logo-text">Claude Prompt Generator</span>
+    </div>
+    <h1>Bouw iets geweldigs<br>met <span>Claude AI</span></h1>
+    <p>Beantwoord een paar vragen en ontvang een perfecte, gedetailleerde Claude-prompt.</p>
+  </header>
+
+  <!-- Progress -->
+  <div class="progress-container" id="progressContainer">
+    <div class="progress-steps" id="progressSteps"></div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">Stap 1 van 7</div>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps-wrapper" id="stepsWrapper">
+
+    <!-- STEP 1: Type project -->
+    <div class="step active" data-step="1">
+      <div class="step-header">
+        <div class="step-badge">✦ Stap 1</div>
+        <h2 class="step-title">Wat wil je maken?</h2>
+        <p class="step-subtitle">Kies het type project dat je wilt laten bouwen door Claude.</p>
+      </div>
+      <div class="choices grid-2" data-key="type" data-mode="single">
+        <div class="choice-card" data-value="website">
+          <span class="choice-icon">🌐</span>
+          <div class="choice-info">
+            <div class="choice-label">Website</div>
+            <div class="choice-desc">Landingspagina, portfolio, blog, dashboard...</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="webapp">
+          <span class="choice-icon">⚡</span>
+          <div class="choice-info">
+            <div class="choice-label">Web Applicatie</div>
+            <div class="choice-desc">Interactieve app met logica en data</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="programma">
+          <span class="choice-icon">💻</span>
+          <div class="choice-info">
+            <div class="choice-label">Programma / Script</div>
+            <div class="choice-desc">Python, Node.js, CLI-tool, automatisering</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="tool">
+          <span class="choice-icon">🛠️</span>
+          <div class="choice-info">
+            <div class="choice-label">Tool / Utility</div>
+            <div class="choice-desc">Converter, generator, analyzer, helper</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="agent">
+          <span class="choice-icon">🤖</span>
+          <div class="choice-info">
+            <div class="choice-label">AI Agent</div>
+            <div class="choice-desc">Autonome agent, chatbot, assistent</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="anders">
+          <span class="choice-icon">✨</span>
+          <div class="choice-info">
+            <div class="choice-label">Iets anders</div>
+            <div class="choice-desc">API, game, extensie, of iets unieks</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <div></div>
+        <button class="btn btn-primary" onclick="nextStep()" id="btn-next-1" disabled>
+          Volgende <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Beschrijving -->
+    <div class="step" data-step="2">
+      <div class="step-header">
+        <div class="step-badge">✦ Stap 2</div>
+        <h2 class="step-title">Wat doet het precies?</h2>
+        <p class="step-subtitle">Beschrijf in je eigen woorden wat je wilt bouwen en wat het moet doen.</p>
+      </div>
+      <div class="text-input-group">
+        <label class="input-label">Beschrijving van je idee</label>
+        <textarea
+          id="beschrijving"
+          placeholder="Bijv: Een website waar bezoekers hun favoriete films kunnen bijhouden, beoordelen en aanbevelingen krijgen op basis van hun smaak..."
+          rows="5"
+          oninput="handleTextInput('beschrijving', 'btn-next-2')"
+        ></textarea>
+        <div class="tip">
+          <span class="tip-icon">💡</span>
+          <span>Hoe meer detail, hoe beter de prompt wordt. Denk aan: wat is het hoofddoel, wie gebruikt het, en welk probleem lost het op?</span>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Terug</button>
+        <button class="btn btn-primary" onclick="nextStep()" id="btn-next-2" disabled>
+          Volgende <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Doelgroep -->
+    <div class="step" data-step="3">
+      <div class="step-header">
+        <div class="step-badge">✦ Stap 3</div>
+        <h2 class="step-title">Voor wie is het?</h2>
+        <p class="step-subtitle">Wie zijn de gebruikers van dit project?</p>
+      </div>
+      <div class="choices" data-key="doelgroep" data-mode="single">
+        <div class="choice-card" data-value="mezelf">
+          <span class="choice-icon">👤</span>
+          <div class="choice-info">
+            <div class="choice-label">Mezelf</div>
+            <div class="choice-desc">Persoonlijk gebruik, hobby of leerproject</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="team-bedrijf">
+          <span class="choice-icon">👥</span>
+          <div class="choice-info">
+            <div class="choice-label">Team / Bedrijf</div>
+            <div class="choice-desc">Intern gebruik door collega's of medewerkers</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="klanten">
+          <span class="choice-icon">🌍</span>
+          <div class="choice-info">
+            <div class="choice-label">Klanten / Publiek</div>
+            <div class="choice-desc">Eindgebruikers, klanten, breed publiek</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="developers">
+          <span class="choice-icon">🧑‍💻</span>
+          <div class="choice-info">
+            <div class="choice-label">Developers</div>
+            <div class="choice-desc">Technische gebruikers, API-consumenten</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Terug</button>
+        <button class="btn btn-primary" onclick="nextStep()" id="btn-next-3" disabled>
+          Volgende <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Features -->
+    <div class="step" data-step="4">
+      <div class="step-header">
+        <div class="step-badge">✦ Stap 4</div>
+        <h2 class="step-title">Welke functies wil je?</h2>
+        <p class="step-subtitle">Selecteer alle features die je project moet hebben. <em style="color:var(--text-muted)">(meerdere keuzes mogelijk)</em></p>
+      </div>
+      <div class="choices grid-2 multi-select" data-key="features" data-mode="multi">
+        <div class="choice-card" data-value="gebruikers-authenticatie">
+          <span class="choice-icon">🔐</span>
+          <div class="choice-info">
+            <div class="choice-label">Login / Authenticatie</div>
+            <div class="choice-desc">Gebruikersaccounts en toegangsbeheer</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="database-opslag">
+          <span class="choice-icon">🗄️</span>
+          <div class="choice-info">
+            <div class="choice-label">Database / Opslag</div>
+            <div class="choice-desc">Data opslaan en ophalen</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="api-integratie">
+          <span class="choice-icon">🔌</span>
+          <div class="choice-info">
+            <div class="choice-label">API Integratie</div>
+            <div class="choice-desc">Externe services koppelen</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="zoekfunctie">
+          <span class="choice-icon">🔍</span>
+          <div class="choice-info">
+            <div class="choice-label">Zoekfunctie</div>
+            <div class="choice-desc">Snel content terugvinden</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="dashboard-analytics">
+          <span class="choice-icon">📊</span>
+          <div class="choice-info">
+            <div class="choice-label">Dashboard / Analytics</div>
+            <div class="choice-desc">Statistieken en visualisaties</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="ai-functies">
+          <span class="choice-icon">🧠</span>
+          <div class="choice-info">
+            <div class="choice-label">AI Functies</div>
+            <div class="choice-desc">Intelligente verwerking, generatie, analyse</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="notificaties">
+          <span class="choice-icon">🔔</span>
+          <div class="choice-info">
+            <div class="choice-label">Notificaties</div>
+            <div class="choice-desc">Email, push of in-app meldingen</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="export-import">
+          <span class="choice-icon">📤</span>
+          <div class="choice-info">
+            <div class="choice-label">Export / Import</div>
+            <div class="choice-desc">PDF, CSV, JSON of andere formaten</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="responsive-mobiel">
+          <span class="choice-icon">📱</span>
+          <div class="choice-info">
+            <div class="choice-label">Responsive / Mobiel</div>
+            <div class="choice-desc">Werkt op alle schermformaten</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="realtime">
+          <span class="choice-icon">⚡</span>
+          <div class="choice-info">
+            <div class="choice-label">Real-time Updates</div>
+            <div class="choice-desc">Live data en websockets</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Terug</button>
+        <button class="btn btn-primary" onclick="nextStep()">
+          Volgende <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 5: Design stijl -->
+    <div class="step" data-step="5">
+      <div class="step-header">
+        <div class="step-badge">✦ Stap 5</div>
+        <h2 class="step-title">Welke stijl heeft het?</h2>
+        <p class="step-subtitle">Kies de visuele toon en sfeer van je project.</p>
+      </div>
+      <div class="choices grid-2" data-key="stijl" data-mode="single">
+        <div class="choice-card" data-value="modern-minimalistisch">
+          <span class="choice-icon">◻️</span>
+          <div class="choice-info">
+            <div class="choice-label">Modern & Minimalistisch</div>
+            <div class="choice-desc">Schoon, rustig, veel witruimte</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="dark-mode">
+          <span class="choice-icon">🌑</span>
+          <div class="choice-info">
+            <div class="choice-label">Dark Mode</div>
+            <div class="choice-desc">Donkere achtergrond, premium uitstraling</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="kleurrijk-speels">
+          <span class="choice-icon">🎨</span>
+          <div class="choice-info">
+            <div class="choice-label">Kleurrijk & Speels</div>
+            <div class="choice-desc">Levendig, energiek, creatief</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="professioneel-corporate">
+          <span class="choice-icon">🏢</span>
+          <div class="choice-info">
+            <div class="choice-label">Professioneel & Corporate</div>
+            <div class="choice-desc">Zakelijk, betrouwbaar, formeel</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="glassmorphism">
+          <span class="choice-icon">💎</span>
+          <div class="choice-info">
+            <div class="choice-label">Glassmorphism / Neon</div>
+            <div class="choice-desc">Glas-effect, glow, futuristisch</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="geen-voorkeur">
+          <span class="choice-icon">🎯</span>
+          <div class="choice-info">
+            <div class="choice-label">Laat Claude kiezen</div>
+            <div class="choice-desc">Beste stijl voor het doel</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Terug</button>
+        <button class="btn btn-primary" onclick="nextStep()" id="btn-next-5" disabled>
+          Volgende <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 6: Technologie -->
+    <div class="step" data-step="6">
+      <div class="step-header">
+        <div class="step-badge">✦ Stap 6</div>
+        <h2 class="step-title">Welke technologie?</h2>
+        <p class="step-subtitle">Kies je voorkeurs-techstack. Claude past zich aan.</p>
+      </div>
+      <div class="choices grid-3" data-key="tech" data-mode="single">
+        <div class="choice-card" data-value="claude-kiest">
+          <span class="choice-icon">🧠</span>
+          <div class="choice-info">
+            <div class="choice-label">Claude kiest</div>
+            <div class="choice-desc">Optimale keuze</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="html-css-js">
+          <span class="choice-icon">🌐</span>
+          <div class="choice-info">
+            <div class="choice-label">HTML/CSS/JS</div>
+            <div class="choice-desc">Vanilla web</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="react">
+          <span class="choice-icon">⚛️</span>
+          <div class="choice-info">
+            <div class="choice-label">React</div>
+            <div class="choice-desc">Component framework</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="nextjs">
+          <span class="choice-icon">▲</span>
+          <div class="choice-info">
+            <div class="choice-label">Next.js</div>
+            <div class="choice-desc">React + SSR</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="python">
+          <span class="choice-icon">🐍</span>
+          <div class="choice-info">
+            <div class="choice-label">Python</div>
+            <div class="choice-desc">Scripts & backend</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="nodejs">
+          <span class="choice-icon">🟢</span>
+          <div class="choice-info">
+            <div class="choice-label">Node.js</div>
+            <div class="choice-desc">JS backend</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="vue">
+          <span class="choice-icon">💚</span>
+          <div class="choice-info">
+            <div class="choice-label">Vue.js</div>
+            <div class="choice-desc">Progressive framework</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="svelte">
+          <span class="choice-icon">🔥</span>
+          <div class="choice-info">
+            <div class="choice-label">Svelte</div>
+            <div class="choice-desc">Compiled framework</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+        <div class="choice-card" data-value="flutter">
+          <span class="choice-icon">📱</span>
+          <div class="choice-info">
+            <div class="choice-label">Flutter</div>
+            <div class="choice-desc">Cross-platform app</div>
+          </div>
+          <div class="choice-check">✓</div>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Terug</button>
+        <button class="btn btn-primary" onclick="nextStep()" id="btn-next-6" disabled>
+          Volgende <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 7: Extra wensen -->
+    <div class="step" data-step="7">
+      <div class="step-header">
+        <div class="step-badge">✦ Stap 7</div>
+        <h2 class="step-title">Nog extra wensen?<span class="optional-tag">optioneel</span></h2>
+        <p class="step-subtitle">Alles wat je Claude wilt laten weten: speciale eisen, voorbeelden, beperkingen of inspiratie.</p>
+      </div>
+      <div class="text-input-group">
+        <label class="input-label">Extra details, eisen of opmerkingen</label>
+        <textarea
+          id="extraWensen"
+          placeholder="Bijv: Gebruik geen externe libraries. De code moet goed gedocumenteerd zijn. Inspiratie: Notion, Linear, Vercel dashboard. Taal: Nederlands. Budget: gratis hosting..."
+          rows="5"
+        ></textarea>
+        <div class="tip">
+          <span class="tip-icon">✨</span>
+          <span>Je kunt hier ook een voorbeeldlink, kleuren-palette of technische beperkingen vermelden. Dit veld is optioneel.</span>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="prevStep()">← Terug</button>
+        <button class="btn btn-primary" onclick="generatePrompt()">
+          ✦ Genereer Prompt
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Result Page -->
+  <div class="result-page" id="resultPage">
+    <div class="result-header">
+      <div class="success-badge">✦ Klaar!</div>
+      <h2>Je Claude Prompt is gegenereerd</h2>
+      <p>Kopieer de prompt hieronder en plak hem in Claude.</p>
+    </div>
+
+    <div class="summary-chips" id="summaryChips"></div>
+
+    <div class="prompt-card">
+      <div class="prompt-card-header">
+        <div class="prompt-card-title">
+          <span>⚡</span> Gegenereerde Claude Prompt
+        </div>
+        <div class="prompt-actions">
+          <button class="btn-copy" id="copyBtn" onclick="copyPrompt()">
+            📋 Kopieer
+          </button>
+        </div>
+      </div>
+      <div class="prompt-output" id="promptOutput">
+        <div class="generating">
+          <div class="spinner"></div>
+          Prompt wordt gegenereerd...
+        </div>
+      </div>
+    </div>
+
+    <div class="restart-area">
+      <button class="btn-restart" onclick="restart()">
+        🔄 Nieuw project starten
+      </button>
+    </div>
+  </div>
+
+  <footer>
+    Gemaakt met ✦ voor Claude AI &nbsp;·&nbsp;
+    Draait op <a href="https://pages.github.com" target="_blank">GitHub Pages</a>
+  </footer>
+
+</div>
+
+<script>
+  const TOTAL_STEPS = 7;
+  let currentStep = 1;
+
+  // Store all answers
+  const answers = {
+    type: null,
+    beschrijving: '',
+    doelgroep: null,
+    features: [],
+    stijl: null,
+    tech: null,
+    extraWensen: ''
+  };
+
+  // Labels for display
+  const typeLabels = {
+    website: '🌐 Website',
+    webapp: '⚡ Web App',
+    programma: '💻 Programma',
+    tool: '🛠️ Tool',
+    agent: '🤖 AI Agent',
+    anders: '✨ Anders'
+  };
+
+  const techLabels = {
+    'claude-kiest': '🧠 Claude kiest',
+    'html-css-js': '🌐 HTML/CSS/JS',
+    react: '⚛️ React',
+    nextjs: '▲ Next.js',
+    python: '🐍 Python',
+    nodejs: '🟢 Node.js',
+    vue: '💚 Vue.js',
+    svelte: '🔥 Svelte',
+    flutter: '📱 Flutter'
+  };
+
+  const stijlLabels = {
+    'modern-minimalistisch': '◻️ Minimalistisch',
+    'dark-mode': '🌑 Dark Mode',
+    'kleurrijk-speels': '🎨 Kleurrijk',
+    'professioneel-corporate': '🏢 Corporate',
+    glassmorphism: '💎 Glassmorphism',
+    'geen-voorkeur': '🎯 Claude kiest stijl'
+  };
+
+  // Init
+  updateProgress();
+  bindChoiceCards();
+
+  function bindChoiceCards() {
+    document.querySelectorAll('.choices').forEach(group => {
+      const key = group.dataset.key;
+      const mode = group.dataset.mode;
+
+      group.querySelectorAll('.choice-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const value = card.dataset.value;
+
+          if (mode === 'single') {
+            group.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            answers[key] = value;
+            // Enable next button for this step
+            enableNextForStep(currentStep);
+          } else {
+            // multi-select
+            card.classList.toggle('selected');
+            const selected = [...group.querySelectorAll('.choice-card.selected')].map(c => c.dataset.value);
+            answers[key] = selected;
+          }
+        });
+      });
+    });
+  }
+
+  function enableNextForStep(step) {
+    const btn = document.getElementById(`btn-next-${step}`);
+    if (btn) btn.disabled = false;
+  }
+
+  function handleTextInput(id, btnId) {
+    const val = document.getElementById(id).value.trim();
+    answers[id.replace('-', '')] = val;
+    const btn = document.getElementById(btnId);
+    if (btn) btn.disabled = val.length < 10;
+  }
+
+  function updateProgress() {
+    const pct = ((currentStep - 1) / TOTAL_STEPS) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `Stap ${currentStep} van ${TOTAL_STEPS}`;
+
+    // Dots
+    const stepsEl = document.getElementById('progressSteps');
+    stepsEl.innerHTML = '';
+    for (let i = 1; i <= TOTAL_STEPS; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'step-dot' + (i < currentStep ? ' done' : i === currentStep ? ' active' : '');
+      stepsEl.appendChild(dot);
+    }
+  }
+
+  function nextStep() {
+    if (currentStep >= TOTAL_STEPS) return;
+    showStep(currentStep + 1);
+  }
+
+  function prevStep() {
+    if (currentStep <= 1) return;
+    showStep(currentStep - 1);
+  }
+
+  function showStep(n) {
+    document.querySelector(`.step[data-step="${currentStep}"]`)?.classList.remove('active');
+    currentStep = n;
+    document.querySelector(`.step[data-step="${currentStep}"]`)?.classList.add('active');
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function generatePrompt() {
+    // Collect extra wishes
+    answers.extraWensen = document.getElementById('extraWensen').value.trim();
+
+    // Hide wizard, show result
+    document.getElementById('stepsWrapper').style.display = 'none';
+    document.getElementById('progressContainer').style.display = 'none';
+    document.getElementById('resultPage').classList.add('active');
+
+    // Fill summary chips
+    fillSummaryChips();
+
+    // Generate prompt text
+    setTimeout(() => {
+      const prompt = buildPrompt();
+      document.getElementById('promptOutput').textContent = prompt;
+    }, 600);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function fillSummaryChips() {
+    const chips = document.getElementById('summaryChips');
+    chips.innerHTML = '';
+    const items = [
+      answers.type ? typeLabels[answers.type] : null,
+      answers.doelgroep ? `👤 ${answers.doelgroep}` : null,
+      answers.stijl ? stijlLabels[answers.stijl] : null,
+      answers.tech ? techLabels[answers.tech] : null,
+      answers.features?.length ? `✅ ${answers.features.length} features` : null
+    ].filter(Boolean);
+
+    items.forEach(item => {
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.textContent = item;
+      chips.appendChild(chip);
+    });
+  }
+
+  function buildPrompt() {
+    const type = answers.type || 'project';
+    const beschrijving = answers.beschrijving || 'Geen beschrijving opgegeven';
+    const doelgroep = answers.doelgroep || 'algemeen publiek';
+    const features = answers.features?.length
+      ? answers.features.map(f => `- ${f.replace(/-/g, ' ')}`).join('\n')
+      : '- Geen specifieke features opgegeven';
+    const stijl = answers.stijl || 'geen voorkeur';
+    const tech = answers.tech || 'claude-kiest';
+    const extra = answers.extraWensen;
+
+    // Type-specific context
+    const typeContext = {
+      website: 'een volledig functionele, productie-klare website',
+      webapp: 'een volledige web applicatie met frontend én backend logica',
+      programma: 'een volledig werkend programma of script',
+      tool: 'een handige, goed bruikbare tool of utility',
+      agent: 'een slimme AI-agent of chatbot met gedefinieerde taken en capabilities',
+      anders: 'een innovatief digitaal product'
+    }[type] || 'een digitaal product';
+
+    const techInstruction = tech === 'claude-kiest'
+      ? 'Kies zelf de meest geschikte technologie-stack op basis van de vereisten.'
+      : `Gebruik ${tech.replace(/-/g, ' ')} als primaire technologie.`;
+
+    const stijlInstruction = stijl === 'geen-voorkeur'
+      ? 'Kies een visuele stijl die het beste past bij het doel en de doelgroep.'
+      : `Gebruik een ${stijl.replace(/-/g, ' ')} visuele stijl.`;
+
+    const doelgroepMap = {
+      mezelf: 'de ontwikkelaar zelf (persoonlijk gebruik)',
+      'team-bedrijf': 'een intern team of bedrijf',
+      klanten: 'klanten en eindgebruikers',
+      developers: 'technische gebruikers en developers'
+    };
+    const doelgroepText = doelgroepMap[doelgroep] || doelgroep;
+
+    const promptLines = [
+      `# Taak: Bouw ${typeContext}`,
+      ``,
+      `## Projectbeschrijving`,
+      beschrijving,
+      ``,
+      `## Doelgroep`,
+      `Dit project is bedoeld voor: ${doelgroepText}.`,
+      ``,
+      `## Vereiste functionaliteiten`,
+      `Zorg dat het project de volgende functionaliteiten bevat:`,
+      features,
+      ``,
+      `## Design & Stijl`,
+      stijlInstruction,
+      `Zorg voor een moderne, professionele uitstraling die aansluit bij de doelgroep.`,
+      `Het design moet intuïtief en gebruiksvriendelijk zijn.`,
+      ``,
+      `## Technologie`,
+      techInstruction,
+      ``,
+      `## Kwaliteitseisen`,
+      `- Schrijf schone, goed gestructureerde en leesbare code`,
+      `- Zorg voor goede foutafhandeling en edge cases`,
+      `- Voeg duidelijke commentaar toe aan complexe code-secties`,
+      `- Maak de code direct uitvoerbaar en klaar voor gebruik`,
+      `- Volg best practices en moderne standaarden`,
+      ...(answers.features?.includes('responsive-mobiel') ? [
+        `- Zorg voor volledig responsive design dat werkt op alle schermformaten`
+      ] : []),
+      ...(answers.features?.includes('gebruikers-authenticatie') ? [
+        `- Implementeer veilige authenticatie met wachtwoord-hashing en sessie-beheer`
+      ] : []),
+      ...(answers.features?.includes('ai-functies') ? [
+        `- Integreer AI-functionaliteit via de Claude API (claude-sonnet-4-6)`
+      ] : []),
+      ``,
+    ];
+
+    if (extra) {
+      promptLines.push(`## Extra vereisten & opmerkingen`);
+      promptLines.push(extra);
+      promptLines.push(``);
+    }
+
+    promptLines.push(
+      `## Deliverable`,
+      `Lever het complete, werkende project op. Zorg dat alle bestanden aanwezig zijn,`,
+      `de code direct uitvoerbaar is, en geef een korte uitleg over hoe je het project`,
+      `kunt starten en gebruiken. Voeg eventueel een README toe met installatie-instructies.`
+    );
+
+    return promptLines.join('\n');
+  }
+
+  function copyPrompt() {
+    const text = document.getElementById('promptOutput').textContent;
+    if (!text || text.includes('wordt gegenereerd')) return;
+
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.classList.add('copied');
+      btn.textContent = '✓ Gekopieerd!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = '📋 Kopieer';
+      }, 2500);
+    }).catch(() => {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const btn = document.getElementById('copyBtn');
+      btn.classList.add('copied');
+      btn.textContent = '✓ Gekopieerd!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = '📋 Kopieer';
+      }, 2500);
+    });
+  }
+
+  function restart() {
+    // Reset answers
+    answers.type = null;
+    answers.beschrijving = '';
+    answers.doelgroep = null;
+    answers.features = [];
+    answers.stijl = null;
+    answers.tech = null;
+    answers.extraWensen = '';
+
+    // Reset UI
+    document.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('textarea, input[type="text"]').forEach(i => i.value = '');
+    document.querySelectorAll('[id^="btn-next-"]').forEach(btn => {
+      if (btn.id !== 'btn-next-4') btn.disabled = true;
+    });
+
+    // Show wizard
+    document.getElementById('resultPage').classList.remove('active');
+    document.getElementById('stepsWrapper').style.display = 'block';
+    document.getElementById('progressContainer').style.display = 'block';
+
+    currentStep = 1;
+    showStep(1);
+  }
+</script>
+</body>
+</html>
